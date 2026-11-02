@@ -6,7 +6,8 @@ every change.
 
 ## Setup
 
-Requires Go 1.27+.
+Requires Go 1.27+. Only dependency: `golang.org/x/term` (raw terminal input),
+fetched by `go build`.
 
 ```sh
 git clone https://github.com/WilliamMorales1/DND-go.git
