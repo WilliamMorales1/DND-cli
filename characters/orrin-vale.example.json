@@ -1,0 +1,55 @@
+{
+  "$schema": "./character.schema.json",
+  "name": "Orrin Vale",
+  "class": "Wizard",
+  "level": 5,
+  "abilities": {
+    "STR": 8,
+    "DEX": 14,
+    "CON": 14,
+    "INT": 17,
+    "WIS": 12,
+    "CHA": 10
+  },
+  "skill_profs": ["Arcana", "History", "Investigation"],
+  "attacks": [
+    {
+      "name": "Fire Bolt",
+      "ability": "INT",
+      "damage": "2d10",
+      "no_mod": true
+    },
+    {
+      "name": "Fireball",
+      "ability": "INT",
+      "damage": "8d6",
+      "no_mod": true,
+      "save": "DEX",
+      "uses": "3rd Slot"
+    },
+    {
+      "name": "Magic Missile",
+      "ability": "INT",
+      "damage": "1d4+1",
+      "no_mod": true,
+      "auto_hit": true,
+      "uses": "1st Slot",
+      "count": 3
+    }
+  ],
+  "spellcasting": {
+    "prep_limit": 8,
+    "cantrips": ["Fire Bolt", "Light", "Mage Hand", "Prestidigitation"]
+  },
+  "profs": {
+    "weapons": [
+      "Daggers",
+      "Darts",
+      "Slings",
+      "Quarterstaffs",
+      "Light crossbows"
+    ],
+    "languages": ["Common", "Elvish", "Draconic"]
+  },
+  "hp": 32
+}

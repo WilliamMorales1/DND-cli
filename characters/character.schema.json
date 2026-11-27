@@ -1,0 +1,449 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "character.schema.json",
+  "title": "DND-cli character",
+  "description": "One character: sheet plus play state. App rewrites hp, gold, left, prepared, and items after every change.",
+  "$ref": "#/$defs/character",
+  "$defs": {
+    "ability": {
+      "enum": ["STR", "DEX", "CON", "INT", "WIS", "CHA"]
+    },
+    "skill": {
+      "enum": [
+        "Acrobatics",
+        "Animal Handling",
+        "Arcana",
+        "Athletics",
+        "Deception",
+        "History",
+        "Insight",
+        "Intimidation",
+        "Investigation",
+        "Medicine",
+        "Nature",
+        "Perception",
+        "Performance",
+        "Persuasion",
+        "Religion",
+        "Sleight of Hand",
+        "Stealth",
+        "Survival"
+      ]
+    },
+    "dice": {
+      "type": "string",
+      "pattern": "^\\s*(\\d*[dD]\\d+([+-]\\d+)?|-?\\d+)\\s*$",
+      "description": "e.g. \"2d6\", \"1d8+3\", or a flat number."
+    },
+    "strings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "character": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "class", "level", "abilities"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Shown in the prompt and used by \"use\"."
+        },
+        "version": {
+          "enum": ["5e", "5.5e"],
+          "description": "Ruleset for embedded class, subclass, species, background, and feat data. Absent means 5.5e (2024)."
+        },
+        "class": {
+          "$ref": "known.schema.json#/$defs/class",
+          "description": "Class name, e.g. \"Paladin\". Pulls saves, hit die, features, resources, and slots from embedded rules; ranks 5etools search results."
+        },
+        "subclass": {
+          "$ref": "known.schema.json#/$defs/subclass"
+        },
+        "species": {
+          "$ref": "known.schema.json#/$defs/species"
+        },
+        "background": {
+          "$ref": "known.schema.json#/$defs/background"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "abilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["STR", "DEX", "CON", "INT", "WIS", "CHA"],
+          "properties": {
+            "STR": {
+              "type": "integer"
+            },
+            "DEX": {
+              "type": "integer"
+            },
+            "CON": {
+              "type": "integer"
+            },
+            "INT": {
+              "type": "integer"
+            },
+            "WIS": {
+              "type": "integer"
+            },
+            "CHA": {
+              "type": "integer"
+            }
+          }
+        },
+        "save_profs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ability"
+          },
+          "uniqueItems": true
+        },
+        "save_bonus": {
+          "type": "integer",
+          "description": "Flat bonus to all saves. Replaces derived bonuses (Aura of Protection, Ring/Cloak of Protection, Luckstone)."
+        },
+        "skill_profs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/skill"
+          },
+          "uniqueItems": true
+        },
+        "ac": {
+          "type": "integer",
+          "description": "Overrides the AC derived from equipped armor and features. Omit to derive."
+        },
+        "ac_bonus": {
+          "type": "integer",
+          "description": "Flat AC bonus. Replaces derived bonuses (Defense, Ring of Protection, Bracers of Defense)."
+        },
+        "custom_armor": {
+          "type": "array",
+          "description": "Armor not in the standard table, matched by exact name against equipped items.",
+          "items": {
+            "$ref": "#/$defs/armor"
+          }
+        },
+        "speed": {
+          "type": "string",
+          "description": "Absent: species speed."
+        },
+        "init_prof": {
+          "type": "boolean",
+          "description": "Add proficiency bonus to initiative, e.g. Alert."
+        },
+        "max_hp": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Absent or 0: average HP from hit die, CON, and per-level bonuses."
+        },
+        "attacks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attack"
+          },
+          "description": "Extra attacks. Weapons and damaging cantrips are derived; an entry with the same name replaces the derived one."
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/resource"
+          },
+          "description": "Extra resources, or patches over derived ones matched by name: only fields given override."
+        },
+        "spellcasting": {
+          "$ref": "#/$defs/spellcasting"
+        },
+        "profs": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "armor": {
+              "type": "array",
+              "items": {
+                "$ref": "known.schema.json#/$defs/armor_prof"
+              }
+            },
+            "weapons": {
+              "type": "array",
+              "items": {
+                "$ref": "known.schema.json#/$defs/weapon_prof"
+              }
+            },
+            "tools": {
+              "type": "array",
+              "items": {
+                "$ref": "known.schema.json#/$defs/tool"
+              }
+            },
+            "languages": {
+              "type": "array",
+              "items": {
+                "$ref": "known.schema.json#/$defs/language"
+              }
+            }
+          }
+        },
+        "masteries": {
+          "type": "array",
+          "items": {
+            "$ref": "known.schema.json#/$defs/weapon"
+          },
+          "description": "Weapon masteries by weapon name, e.g. \"Flail\"; the property is looked up."
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "known.schema.json#/$defs/feature"
+          },
+          "description": "Extra features. Embedded rules add the rest; an entry with the same base name (\"Darkvision 120 ft.\") replaces the derived one."
+        },
+        "notes": {
+          "type": "object",
+          "description": "Name of an item, spell, attack, resource, or feature to your notes on it. Shown only by the note command.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "$schema": {
+          "type": "string"
+        },
+        "hp": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Current HP. Absent means max_hp."
+        },
+        "gold": {
+          "type": "integer"
+        },
+        "attuned": {
+          "type": "array",
+          "items": {
+            "$ref": "known.schema.json#/$defs/item"
+          }
+        },
+        "equipped": {
+          "type": "array",
+          "items": {
+            "$ref": "known.schema.json#/$defs/item"
+          }
+        },
+        "inventory": {
+          "type": "array",
+          "items": {
+            "$ref": "known.schema.json#/$defs/item"
+          }
+        }
+      }
+    },
+    "attack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "ability", "damage"],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "ability": {
+          "$ref": "#/$defs/ability"
+        },
+        "damage": {
+          "$ref": "#/$defs/dice",
+          "description": "Without the ability modifier."
+        },
+        "magic": {
+          "type": "integer",
+          "description": "Enhancement, added to to-hit and damage."
+        },
+        "extra": {
+          "$ref": "#/$defs/dice",
+          "description": "Extra dice rolled alongside, e.g. radiant."
+        },
+        "no_mod": {
+          "type": "boolean",
+          "description": "Don't add the ability modifier to damage."
+        },
+        "auto_hit": {
+          "type": "boolean",
+          "description": "No attack roll and no save, e.g. Magic Missile."
+        },
+        "save": {
+          "$ref": "#/$defs/ability",
+          "description": "No attack roll: target saves vs DC 8 + prof + mod."
+        },
+        "uses": {
+          "type": "string",
+          "description": "Resource spent once per use."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Rolls per use, e.g. Scorching Ray rays."
+        }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Spell slots are named \"1st Slot\", \"2nd Slot\", ...; listing any slot replaces derived slots."
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_mod": {
+          "$ref": "#/$defs/ability",
+          "description": "Max is this ability's modifier (min 1), overriding max."
+        },
+        "reset": {
+          "enum": ["none", "short", "long", "daily"],
+          "description": "Absent: rules value for derived resources, else none."
+        },
+        "dice": {
+          "$ref": "#/$defs/dice",
+          "description": "Rolled once per use spent."
+        },
+        "heal": {
+          "type": "boolean",
+          "description": "Dice total (+CON mod per die) heals the character: hit dice."
+        },
+        "half": {
+          "type": "boolean",
+          "description": "Long rest regains half of max (min 1): hit dice."
+        },
+        "also": {
+          "type": "string",
+          "description": "Another resource spent alongside, e.g. Channel Divinity."
+        },
+        "left": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Uses left. Absent means max."
+        }
+      }
+    },
+    "spellcasting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "class": {
+          "$ref": "known.schema.json#/$defs/class",
+          "description": "Prepared spells must be on this class's list."
+        },
+        "ability": {
+          "$ref": "#/$defs/ability"
+        },
+        "max_level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9
+        },
+        "prep_limit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cantrips": {
+          "type": "array",
+          "items": {
+            "$ref": "known.schema.json#/$defs/cantrip"
+          }
+        },
+        "fixed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "spells"],
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "spells": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["name", "level"],
+                  "properties": {
+                    "name": {
+                      "$ref": "known.schema.json#/$defs/spell"
+                    },
+                    "level": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "prepared": {
+          "type": "array",
+          "description": "Prepared spells.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "level"],
+            "properties": {
+              "name": {
+                "$ref": "known.schema.json#/$defs/spell"
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9
+              }
+            }
+          }
+        }
+      },
+      "description": "Absent fields come from class or subclass rules; derived cantrips and always-prepared lists are added."
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "armor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "ac"],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "enum": ["light", "medium", "heavy", "shield"],
+          "description": "Sets the DEX cap: light none, medium +2, heavy and shield 0."
+        },
+        "ac": {
+          "type": "integer",
+          "description": "Base AC including any magic bonus; for a shield, the bonus."
+        },
+        "str": {
+          "type": "integer",
+          "description": "Strength score below this costs 10 ft. of speed."
+        },
+        "stealth_dis": {
+          "type": "boolean",
+          "description": "Disadvantage on Stealth checks."
+        }
+      }
+    }
+  }
+}

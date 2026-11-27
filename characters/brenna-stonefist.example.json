@@ -1,0 +1,54 @@
+{
+  "$schema": "./character.schema.json",
+  "name": "Brenna Stonefist",
+  "class": "Fighter",
+  "level": 5,
+  "abilities": {
+    "STR": 17,
+    "DEX": 12,
+    "CON": 16,
+    "INT": 8,
+    "WIS": 13,
+    "CHA": 10
+  },
+  "skill_profs": ["Athletics", "Intimidation", "Perception"],
+  "attacks": [
+    {
+      "name": "Longsword",
+      "ability": "STR",
+      "damage": "1d8"
+    },
+    {
+      "name": "Longsword (two-handed)",
+      "ability": "STR",
+      "damage": "1d10"
+    },
+    {
+      "name": "Javelin",
+      "ability": "STR",
+      "damage": "1d6"
+    }
+  ],
+  "resources": [
+    {
+      "name": "Second Wind",
+      "max": 1,
+      "left": 1,
+      "dice": "1d10+5"
+    },
+    {
+      "name": "Potion of Healing",
+      "max": 2,
+      "left": 2,
+      "reset": "none",
+      "dice": "2d4+2"
+    }
+  ],
+  "profs": {
+    "armor": ["All armor"],
+    "tools": ["Smith's Tools"],
+    "languages": ["Common", "Dwarvish"]
+  },
+  "hp": 49,
+  "equipped": ["Chain Mail", "Shield"]
+}
