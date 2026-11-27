@@ -7,12 +7,12 @@ import (
 
 func TestParse(t *testing.T) {
 	good := map[string]Dice{
-		"d20":    {1, 20, 0},
-		"2d6":    {2, 6, 0},
-		"1D8+3":  {1, 8, 3},
-		" 4d6-1": {4, 6, -1},
-		"5":      {0, 0, 5},
-		"-2":     {0, 0, -2},
+		"d20":    {Count: 1, Sides: 20, Bonus: 0},
+		"2d6":    {Count: 2, Sides: 6, Bonus: 0},
+		"1D8+3":  {Count: 1, Sides: 8, Bonus: 3},
+		" 4d6-1": {Count: 4, Sides: 6, Bonus: -1},
+		"5":      {Count: 0, Sides: 0, Bonus: 5},
+		"-2":     {Count: 0, Sides: 0, Bonus: -2},
 	}
 	for in, want := range good {
 		got, err := Parse(in)
@@ -75,6 +75,20 @@ func TestD20Modes(t *testing.T) {
 		}
 		if c := D20(0, Disadvantage); c.Natural != min(c.A, c.B) {
 			t.Fatalf("dis kept %d from %d, %d", c.Natural, c.A, c.B)
+		}
+	}
+}
+
+func TestFloorReroll(t *testing.T) {
+	for range 200 {
+		r := Dice{Count: 2, Sides: 6, Floor: 3}.Roll()
+		for _, v := range r.Terms[0].Rolls {
+			if v < 3 {
+				t.Fatalf("floor 3 rolled %v", r)
+			}
+		}
+		if n := r.Int(); n < 6 || n > 12 {
+			t.Fatalf("2d6 floor 3 total %d", n)
 		}
 	}
 }

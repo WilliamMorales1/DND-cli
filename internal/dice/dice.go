@@ -24,6 +24,8 @@ var ErrBadExpr = errors.New("bad dice expression")
 // Count == 0 means a flat number.
 type Dice struct {
 	Count, Sides, Bonus int
+	// Floor raises each die below it to it; Reroll rerolls each die at or below it once (Great Weapon Fighting).
+	Floor, Reroll int
 }
 
 // Parse accepts "d20", "2d6", "1d8+3", "4d6-1", or a bare number "5".
@@ -95,6 +97,13 @@ func (d Dice) String() string {
 	return fmt.Sprintf("%dd%d%+d", d.Count, d.Sides, d.Bonus)
 }
 
+func (d Dice) MarshalText() ([]byte, error) { return []byte(d.String()), nil }
+
+func (d *Dice) UnmarshalText(b []byte) (err error) {
+	*d, err = Parse(string(b))
+	return err
+}
+
 func Die(sides int) int { return rand.IntN(sides) + 1 }
 
 // Roll evaluates d through Eval. d is valid by construction (Parse), so errors panic.
@@ -103,6 +112,20 @@ func (d Dice) Roll() Result {
 	if err != nil {
 		panic(err)
 	}
+	if d.Count == 0 || (d.Floor == 0 && d.Reroll == 0) {
+		return r
+	}
+	t := &r.Terms[0]
+	sum := 0
+	for i, v := range t.Rolls {
+		if v <= d.Reroll {
+			v = Die(d.Sides)
+		}
+		t.Rolls[i] = max(v, d.Floor)
+		sum += t.Rolls[i]
+	}
+	r.Shown = fmt.Sprint(t.Rolls) + strings.TrimPrefix(r.Expr, fmt.Sprintf("%dd%d", d.Count, d.Sides))
+	r.Value = constant.MakeInt64(int64(sum + d.Bonus))
 	return r
 }
 
@@ -216,6 +239,17 @@ func ParseMode(s string) (Mode, bool) {
 		return Disadvantage, true
 	}
 	return Normal, false
+}
+
+// With combines two sources; advantage and disadvantage cancel to normal.
+func (m Mode) With(o Mode) Mode {
+	switch {
+	case m == o || o == Normal:
+		return m
+	case m == Normal:
+		return o
+	}
+	return Normal
 }
 
 // Check is a d20 roll with a modifier.

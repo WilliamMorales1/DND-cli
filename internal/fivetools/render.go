@@ -396,7 +396,7 @@ func (e *Entry) spellHeader() []string {
 	lines := []string{
 		title,
 		"Casting Time: " + strings.Join(times, " or "),
-		"Range: " + e.spellRange(),
+		"Range: " + e.SpellRange(),
 		"Components: " + strings.Join(comps, ", "),
 		"Duration: " + strings.Join(durs, " or "),
 	}
@@ -406,7 +406,8 @@ func (e *Entry) spellHeader() []string {
 	return lines
 }
 
-func (e *Entry) spellRange() string {
+// SpellRange formats a spell's range, e.g. "150 feet" or "Self (15-foot cone)".
+func (e *Entry) SpellRange() string {
 	var rng struct {
 		Type     string `json:"type"`
 		Distance struct {

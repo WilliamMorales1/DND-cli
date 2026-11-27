@@ -429,6 +429,8 @@ type Query struct {
 	Text  string // may end in "|SOURCE"
 	Kind  Kind   // "" = any
 	Class string // this class's features rank first
+	// Prefer2024 ranks 2024 printings above their 2014 originals.
+	Prefer2024 bool
 }
 
 func (lib *Library) Search(q Query) Result {
@@ -446,7 +448,9 @@ func (lib *Library) Search(q Query) Result {
 		group := slices.DeleteFunc(slices.Clone(lib.byKey[key]), func(e *Entry) bool { return !keep(e) })
 		if len(group) > 0 {
 			slices.SortStableFunc(group, func(a, b *Entry) int {
-				return compareBool(!strings.EqualFold(a.ClassName, q.Class), !strings.EqualFold(b.ClassName, q.Class))
+				return cmp.Or(
+					compareBool(!strings.EqualFold(a.ClassName, q.Class), !strings.EqualFold(b.ClassName, q.Class)),
+					compareBool(a.Is2024() != q.Prefer2024, b.Is2024() != q.Prefer2024))
 			})
 			return Result{Match: group[0], Others: group[1:]}
 		}
@@ -519,4 +523,15 @@ func (f fetcher) download(ctx context.Context, name string) ([]byte, error) {
 		return nil, fmt.Errorf("download %s: %s", name, resp.Status)
 	}
 	return io.ReadAll(resp.Body)
+}
+
+// Names lists the names of entries of the given kinds whose spell level is level, or any level when level is negative.
+func (lib *Library) Names(level int, kinds ...Kind) []string {
+	var out []string
+	for _, e := range lib.entries {
+		if slices.Contains(kinds, e.Kind) && (level < 0 || e.Level == level) {
+			out = append(out, e.Name)
+		}
+	}
+	return out
 }
