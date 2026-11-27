@@ -1,8 +1,9 @@
 # Built binary
 /dnd
 
-# Personal data: your party, save file, and notes
-/characters.go
-/dnd.json
+# Personal data; schema and examples are the shared files in characters/
+/characters/*
+!/characters/character.schema.json
+!/characters/*.example.json
 /notes.md
-.dnd-*.tmp
+!/characters/known.schema.json

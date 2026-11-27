@@ -10,9 +10,8 @@ import (
 	"strings"
 	"sync"
 
-	"golang.org/x/term"
-
 	"dnd/internal/fivetools"
+	"dnd/internal/rules"
 )
 
 const maxCandidates = 15
@@ -46,6 +45,7 @@ func (s *Session) search(q fivetools.Query) (fivetools.Result, error) {
 		return fivetools.Result{}, err
 	}
 	q.Class = s.Current.Class
+	q.Prefer2024 = s.Current.Edition() == rules.E2024
 	return lib.Search(q), nil
 }
 
@@ -74,18 +74,6 @@ func candidatesError(query string, cands []*fivetools.Entry) error {
 		fmt.Fprintf(&b, "\n    ... %d more, be more specific", len(cands)-maxCandidates)
 	}
 	return errors.New(b.String())
-}
-
-// termStyle returns the wrap width and whether ANSI bold is safe for stdout.
-func termStyle() (width int, bold bool) {
-	f, ok := stdout.(*os.File)
-	if !ok || !term.IsTerminal(int(f.Fd())) {
-		return 80, false
-	}
-	if w, _, err := term.GetSize(int(f.Fd())); err == nil {
-		return min(w-2, 100), true
-	}
-	return 80, true
 }
 
 func cmdSearch(s *Session, args []string) error {
@@ -118,7 +106,7 @@ func cmdSearch(s *Session, args []string) error {
 		if n > shown {
 			fmt.Fprintf(stdout, " +%d more", n-shown)
 		}
-		fmt.Fprintf(stdout, "\n  (add |SOURCE to pick one, e.g. search %s|%s)\n", strings.ToLower(e.Name), strings.ToLower(res.Others[0].Source))
+		fmt.Fprintf(stdout, "\n  (add |SOURCE to pick one, e.g. search %s|%s)", strings.ToLower(e.Name), strings.ToLower(res.Others[0].Source))
 	}
 	fmt.Fprintln(stdout)
 	return nil
@@ -127,7 +115,7 @@ func cmdSearch(s *Session, args []string) error {
 // searchOptions completes names from the current character's sheet.
 func searchOptions(s *Session) []string {
 	c := s.Current
-	opts := slices.Concat(names(c.Attacks, attackName), resourceNames(s))
+	opts := slices.Concat(names(c.AllAttacks(), attackName), resourceNames(s))
 	if sc := c.Spellcasting; sc != nil {
 		opts = append(opts, sc.Cantrips...)
 		for _, list := range sc.Fixed {

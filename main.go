@@ -7,18 +7,22 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 
+	"dnd/internal/character"
 	"dnd/internal/lineedit"
 )
 
 var stdout io.Writer = os.Stdout
 
 func main() {
-	s := &Session{Chars: Roster(), SavePath: savePath(), Library: openLibrary()}
-	var err error
-	if s.Current, err = Load(s.SavePath, s.Chars); err != nil {
-		fmt.Fprintf(os.Stderr, "warning: could not read %s (%v), starting from character sheets\n", s.SavePath, err)
+	dir := charsDir()
+	chars, current, err := character.LoadRoster(dir)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error: %v\n(copy characters/<name>.example.json to characters/<name>.json, or set DND_CHARACTERS)\n", err)
+		os.Exit(1)
 	}
+	s := &Session{Chars: chars, Current: current, Dir: dir, Library: openLibrary()}
 
 	ed := lineedit.New()
 	ed.Complete = s.Complete
@@ -41,4 +45,19 @@ func main() {
 			return
 		}
 	}
+}
+
+// charsDir sits next to the executable so it doesn't depend on the working
+// directory. DND_CHARACTERS overrides it (useful with `go run`).
+const charsDirName = "characters"
+
+func charsDir() string {
+	if p := os.Getenv("DND_CHARACTERS"); p != "" {
+		return p
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		return charsDirName
+	}
+	return filepath.Join(filepath.Dir(exe), charsDirName)
 }
