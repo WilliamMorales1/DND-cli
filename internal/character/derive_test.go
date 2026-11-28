@@ -206,7 +206,7 @@ func TestWeaponToHit(t *testing.T) {
 	if r := attack(t, c, "Rapier"); r.Ability != STR {
 		t.Errorf("finesse picks higher STR, got %v", r.Ability)
 	}
-	if j := attack(t, c, "Javelin"); j.Ability != STR || j.Damage.Bonus != 2 {
+	if j := attack(t, c, "Javelin"); j.Ability != STR || j.Damage.Bonus != 0 {
 		t.Errorf("javelin %+v", j)
 	}
 	c.Equipped = append(c.Equipped, "Shield")

@@ -88,7 +88,7 @@ func TestWeaponAttacks(t *testing.T) {
 	if r := findAtk(t, atks, "Rapier"); r.Ability != "STR" {
 		t.Errorf("finesse picks higher STR, got %v", r.Ability)
 	}
-	if j := findAtk(t, atks, "Javelin"); j.Damage.Bonus != 2 {
+	if j := findAtk(t, atks, "Javelin"); j.Damage.Bonus != 0 {
 		t.Errorf("javelin %+v", j)
 	}
 	k.Equipped = append(k.Equipped, "Shield")

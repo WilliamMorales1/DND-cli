@@ -709,7 +709,7 @@ func (k *Kit) WeaponAttacks() []Attack {
 		case h.Ranged:
 		case h.Has("two-handed"):
 			k.greatWeapon(&one, styles)
-		case styles[Dueling] && !dual:
+		case styles[Dueling] && !dual && !h.Has("thrown"):
 			one.Damage.Bonus += 2
 			one.Tags = append(slices.Clone(one.Tags), "Dueling")
 		}
