@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"go/constant"
 	"strconv"
 	"strings"
 
@@ -127,12 +128,24 @@ func rollAttack(c *character.Character, atk character.Attack, mode dice.Mode) {
 
 func cmdHP(apply func(*character.Character, int)) func(*Session, []string) error {
 	return func(s *Session, args []string) error {
-		if len(args) != 1 {
+		if len(args) == 0 {
 			return errUsage
 		}
-		n, err := strconv.Atoi(args[0])
-		if err != nil || n < 0 {
+		r, err := dice.Eval(strings.Join(args, " "))
+		if err != nil {
+			return err
+		}
+		if r.Value.Kind() == constant.Bool {
 			return errUsage
+		}
+		n := r.Int()
+		if n < 0 {
+			return fmt.Errorf("negative amount %d", n)
+		}
+		if len(r.Terms) > 0 {
+			fmt.Fprintf(stdout, "  %v\n", r)
+		} else if r.Expr != strconv.Itoa(n) {
+			fmt.Fprintf(stdout, "  %s = %v\n", r.Expr, r.Value)
 		}
 		c := s.Current
 		apply(c, n)

@@ -203,13 +203,17 @@ func TestWeaponToHit(t *testing.T) {
 	if two.Damage.String() != "1d10" {
 		t.Errorf("versatile %v", two.Damage)
 	}
+	if _, err := c.FindAttack("Whip"); err == nil {
+		t.Error("attack from unequipped inventory weapon")
+	}
+	c.Equipped = []string{"Rapier", "8 Javelins"}
 	if r := attack(t, c, "Rapier"); r.Ability != STR {
 		t.Errorf("finesse picks higher STR, got %v", r.Ability)
 	}
 	if j := attack(t, c, "Javelin"); j.Ability != STR || j.Damage.Bonus != 0 {
 		t.Errorf("javelin %+v", j)
 	}
-	c.Equipped = append(c.Equipped, "Shield")
+	c.Equipped = []string{"Longsword +1", "Shield"}
 	if _, err := c.FindAttack("Longsword +1 (two-handed)"); err == nil {
 		t.Error("two-handed variant with shield")
 	}

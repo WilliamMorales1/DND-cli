@@ -235,6 +235,13 @@
             "$ref": "known.schema.json#/$defs/item"
           }
         },
+        "thrown": {
+          "type": "array",
+          "description": "Thrown or used items not yet collected. Not held, so they give no attacks.",
+          "items": {
+            "$ref": "known.schema.json#/$defs/item"
+          }
+        },
         "inventory": {
           "type": "array",
           "items": {

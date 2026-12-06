@@ -639,22 +639,18 @@ type Attack struct {
 
 type heldWeapon struct {
 	*Weapon
-	item     string
-	magic    int
-	equipped bool
+	item  string
+	magic int
 }
 
-// weapons lists equipped weapons, then trained ones in the inventory.
 func (k *Kit) weapons() []heldWeapon {
 	var out []heldWeapon
-	for i, item := range slices.Concat(k.Equipped, k.Inventory) {
+	for _, item := range k.Equipped {
 		if _, armor := k.FindArmor(item); armor {
 			continue
 		}
-		w, magic, ok := FindWeapon(k.Edition, item)
-		equipped := i < len(k.Equipped)
-		if ok && (equipped || WeaponTrained(k.WeaponProfs, w)) {
-			out = append(out, heldWeapon{w, item, magic, equipped})
+		if w, magic, ok := FindWeapon(k.Edition, item); ok {
+			out = append(out, heldWeapon{w, item, magic})
 		}
 	}
 	return out
@@ -668,12 +664,12 @@ func (k *Kit) styles() map[Style]bool {
 	return out
 }
 
-// WeaponAttacks derives attacks from held weapons, fighting styles, and masteries.
+// WeaponAttacks derives attacks from equipped weapons, fighting styles, and masteries.
 func (k *Kit) WeaponAttacks() []Attack {
 	held := k.weapons()
 	styles := k.styles()
 	shield := k.Armor().Shield != nil
-	dual := len(slices.DeleteFunc(slices.Clone(held), func(h heldWeapon) bool { return !h.equipped })) > 1
+	dual := len(held) > 1
 	var out []Attack
 	for _, h := range held {
 		ab := "STR"

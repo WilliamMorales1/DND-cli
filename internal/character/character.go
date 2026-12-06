@@ -57,6 +57,7 @@ type Character struct {
 	Attuned      []string          `json:"attuned,omitempty"`
 	Equipped     []string          `json:"equipped,omitempty"`
 	Inventory    []string          `json:"inventory,omitempty"`
+	Thrown       []string          `json:"thrown,omitempty"` // thrown or used, not held: no attacks; lose drops them for good
 	path         string
 	modTime      time.Time
 	base         *Character // sheet as written, before derive; saves go through it

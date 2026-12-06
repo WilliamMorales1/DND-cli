@@ -176,7 +176,7 @@ func writeIfChanged(path string, data []byte) error {
 func (c *Character) written() *Character {
 	out := *c.base
 	out.HP, out.Gold = c.HP, c.Gold
-	out.Attuned, out.Equipped, out.Inventory = c.Attuned, c.Equipped, c.Inventory
+	out.Attuned, out.Equipped, out.Inventory, out.Thrown = c.Attuned, c.Equipped, c.Inventory, c.Thrown
 	if c.Spellcasting != nil && (out.Spellcasting != nil || len(c.Spellcasting.Prepared) > 0) {
 		sc := Spellcasting{Ability: noAbility}
 		if out.Spellcasting != nil {
@@ -214,7 +214,7 @@ func (c *Character) written() *Character {
 // however items were added.
 func (c *Character) sortLists() {
 	slices.SortStableFunc(c.Resources, func(a, b *Resource) int { return NaturalCompare(a.Name, b.Name) })
-	for _, l := range [][]string{c.Attuned, c.Equipped, c.Inventory} {
+	for _, l := range [][]string{c.Attuned, c.Equipped, c.Inventory, c.Thrown} {
 		slices.SortStableFunc(l, NaturalCompare)
 	}
 }

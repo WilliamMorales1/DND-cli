@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"slices"
 	"strconv"
@@ -39,7 +38,7 @@ func cmdAdd(s *Session, args []string) error {
 		return errUsage
 	}
 	item := strings.Join(args, " ")
-	s.Current.Inventory = append(s.Current.Inventory, item)
+	s.Current.Add(item)
 	fmt.Fprintf(stdout, "  added %s\n", item)
 	return nil
 }
@@ -53,22 +52,6 @@ func takeItem(list *[]string, query string) (string, error) {
 	item := (*list)[i]
 	*list = slices.Delete(*list, i, i+1)
 	return item, nil
-}
-
-func cmdRemove(s *Session, args []string) error {
-	if len(args) == 0 {
-		return errUsage
-	}
-	c, query := s.Current, strings.Join(args, " ")
-	item, err := takeItem(&c.Inventory, query)
-	if errors.Is(err, character.ErrNotFound) {
-		item, err = takeItem(&c.Equipped, query)
-	}
-	if err != nil {
-		return err
-	}
-	fmt.Fprintf(stdout, "  removed %s\n", item)
-	return nil
 }
 
 func cmdAttune(equip bool) func(*Session, []string) error {
@@ -113,6 +96,30 @@ func cmdEquip(equip bool) func(*Session, []string) error {
 		if _, ok := c.Kit().FindArmor(item); ok {
 			fmt.Fprintf(stdout, "  AC %d\n", c.ArmorClass())
 		}
+		return nil
+	}
+}
+
+// cmdThrown runs act on "<item> [n|all]"; no count means 1.
+func cmdThrown(act func(*character.Character, string, int) (string, error), verb string) func(*Session, []string) error {
+	return func(s *Session, args []string) error {
+		n := 1
+		if len(args) > 1 {
+			last := args[len(args)-1]
+			if v, err := strconv.Atoi(last); err == nil {
+				n, args = v, args[:len(args)-1]
+			} else if strings.EqualFold(last, "all") {
+				n, args = 0, args[:len(args)-1]
+			}
+		}
+		if len(args) == 0 {
+			return errUsage
+		}
+		item, err := act(s.Current, strings.Join(args, " "), n)
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(stdout, "  %s %s\n", verb, item)
 		return nil
 	}
 }

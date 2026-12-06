@@ -50,8 +50,8 @@ func init() {
 			complete: func(*Session) []string { return []string{"adv", "dis"} },
 			run:      cmdInit,
 		},
-		{names: []string{"dmg"}, args: "<n>", help: "damage / heal HP", mutates: true, run: cmdHP((*character.Character).Damage)},
-		{names: []string{"heal"}, args: "<n>", mutates: true, run: cmdHP((*character.Character).Heal)},
+		{names: []string{"dmg"}, args: "<expr>", help: "damage / heal HP", mutates: true, run: cmdHP((*character.Character).Damage)},
+		{names: []string{"heal"}, args: "<expr>", mutates: true, run: cmdHP((*character.Character).Heal)},
 		{names: []string{"res"}, help: "limited uses", run: show(printResources)},
 		{
 			names: []string{"spend"}, args: "<resource> [n]", help: "spend / regain resource uses", mutates: true,
@@ -68,11 +68,28 @@ func init() {
 		},
 		{names: []string{"inv"}, help: "inventory", run: show(printInventory)},
 		{names: []string{"gold"}, args: "[+n|-n|n]", help: "show/change gold", mutates: true, run: cmdGold},
-		{names: []string{"add"}, args: "<item>", help: "add / remove item", mutates: true, run: cmdAdd},
+		{names: []string{"add"}, args: "<item>|<n> <item>", help: "add / remove item (stacks merge)", mutates: true, run: cmdAdd},
 		{
-			names: []string{"rm"}, args: "<item>", mutates: true,
-			complete: func(s *Session) []string { return slices.Concat(s.Current.Inventory, s.Current.Equipped) },
-			run:      cmdRemove,
+			names: []string{"rm"}, args: "<item> [n|all]", mutates: true,
+			complete: func(s *Session) []string {
+				return slices.Concat(s.Current.Inventory, s.Current.Equipped, s.Current.Thrown)
+			},
+			run: cmdThrown((*character.Character).Remove, "removed"),
+		},
+		{
+			names: []string{"throw", "expend"}, args: "<item> [n|all]", help: "mark thrown/used; pickup returns, lose drops", mutates: true,
+			complete: func(s *Session) []string { return slices.Concat(s.Current.Equipped, s.Current.Inventory) },
+			run:      cmdThrown((*character.Character).Throw, "thrown"),
+		},
+		{
+			names: []string{"pickup"}, args: "<item> [n|all]", mutates: true,
+			complete: func(s *Session) []string { return s.Current.Thrown },
+			run:      cmdThrown((*character.Character).Pickup, "picked up"),
+		},
+		{
+			names: []string{"lose"}, args: "<item> [n|all]", mutates: true,
+			complete: func(s *Session) []string { return s.Current.Thrown },
+			run:      cmdThrown((*character.Character).Lose, "lost"),
 		},
 		{
 			names: []string{"attune"}, args: "<item>", help: "attune / unattune to item", mutates: true,

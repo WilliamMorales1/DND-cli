@@ -104,6 +104,7 @@ func printInventory(w io.Writer, c *character.Character) {
 	printList(w, "Attuned", c.Attuned)
 	printList(w, "Equipped", c.Equipped)
 	printList(w, "Inventory", c.Inventory)
+	printList(w, "Thrown/used", c.Thrown)
 }
 
 func nonEmpty(ss ...string) []string {

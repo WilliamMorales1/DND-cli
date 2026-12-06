@@ -76,7 +76,7 @@ func TestWeaponAttacks(t *testing.T) {
 	k := fighter("Dueling")
 	k.Masteries = []string{"Longsword"}
 	k.Equipped = []string{"Longsword +1", "Chain Mail"}
-	k.Inventory = []string{"8 Javelins", "Rapier", "Whip"}
+	k.Inventory = []string{"Whip"}
 	atks := k.WeaponAttacks()
 	ls := findAtk(t, atks, "Longsword +1")
 	if ls.Magic != 1 || ls.Ability != "STR" || ls.Damage.String() != "1d8+2" || !strings.Contains(strings.Join(ls.Tags, ","), "mastery Sap") {
@@ -85,12 +85,18 @@ func TestWeaponAttacks(t *testing.T) {
 	if two := findAtk(t, atks, "Longsword +1 (two-handed)"); two.Damage.String() != "1d10" {
 		t.Errorf("versatile %v", two.Damage)
 	}
+	if slices.ContainsFunc(atks, func(a Attack) bool { return a.Name == "Whip" }) {
+		t.Error("attack from unequipped inventory weapon")
+	}
+	k.Equipped = []string{"Rapier", "8 Javelins"}
+	atks = k.WeaponAttacks()
 	if r := findAtk(t, atks, "Rapier"); r.Ability != "STR" {
 		t.Errorf("finesse picks higher STR, got %v", r.Ability)
 	}
 	if j := findAtk(t, atks, "Javelin"); j.Damage.Bonus != 0 {
 		t.Errorf("javelin %+v", j)
 	}
+	k.Equipped = []string{"Longsword +1"}
 	k.Equipped = append(k.Equipped, "Shield")
 	if slices.ContainsFunc(k.WeaponAttacks(), func(a Attack) bool { return strings.HasSuffix(a.Name, "(two-handed)") }) {
 		t.Error("two-handed variant with shield")

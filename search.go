@@ -123,5 +123,5 @@ func searchOptions(s *Session) []string {
 		}
 		opts = append(opts, preparedNames(s)...)
 	}
-	return slices.Concat(opts, c.Equipped, c.Inventory)
+	return slices.Concat(opts, c.Equipped, c.Inventory, c.Thrown)
 }
