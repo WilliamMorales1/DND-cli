@@ -39,6 +39,9 @@ func printSheet(w io.Writer, c *character.Character) {
 	if d := nonEmpty(c.Species, c.Background); len(d) > 0 {
 		fmt.Fprintf(w, "  %s\n", strings.Join(d, ", "))
 	}
+	if c.Archetype != "" {
+		fmt.Fprintf(w, "  %s\n", c.Archetype)
+	}
 	fmt.Fprintf(w, "  HP %d/%d   AC %d   Prof %+d   Init %+d   Speed %s\n",
 		c.HP, c.MaxHP, c.ArmorClass(), c.Prof(), c.Init(), c.EffectiveSpeed())
 	printArmor(w, c)

@@ -3,6 +3,7 @@
   "name": "Brenna Stonefist",
   "class": "Fighter",
   "level": 5,
+  "archetype": "Gruff veteran who protects others and hates asking for help.",
   "abilities": {
     "STR": 17,
     "DEX": 12,

@@ -3,6 +3,7 @@
   "name": "Orrin Vale",
   "class": "Wizard",
   "level": 5,
+  "archetype": "Curious scholar who would risk anything for a lost book.",
   "abilities": {
     "STR": 8,
     "DEX": 14,

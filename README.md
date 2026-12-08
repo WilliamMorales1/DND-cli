@@ -28,6 +28,7 @@ filename order. A file holds the sheet (ability scores, proficiencies, armor, ma
 HP, attacks, resources, spellcasting, features) and play state (`hp`, `gold`,
 resource `left`, `prepared`, `attuned`, `equipped`, `inventory`). Absent `hp`
 or `left` means full. Unknown keys are an error at startup.
+Optional `archetype` is one sentence or phrase on personality, for roleplay.
 
 The app rewrites a character's file after every change to it. Files edited
 while the app runs are reloaded before the next command. If an edited file

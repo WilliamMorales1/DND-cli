@@ -68,6 +68,10 @@
         "background": {
           "$ref": "known.schema.json#/$defs/background"
         },
+        "archetype": {
+          "type": "string",
+          "description": "One sentence or phrase summarizing personality, for roleplay."
+        },
         "level": {
           "type": "integer",
           "minimum": 1,

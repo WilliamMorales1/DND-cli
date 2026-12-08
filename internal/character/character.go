@@ -34,6 +34,7 @@ type Character struct {
 	Subclass     string            `json:"subclass,omitempty"`
 	Species      string            `json:"species,omitempty"`
 	Background   string            `json:"background,omitempty"`
+	Archetype    string            `json:"archetype,omitempty"` // one-line personality for roleplay
 	Level        int               `json:"level"`
 	Abilities    Scores            `json:"abilities"`
 	SaveProfs    Set[Ability]      `json:"save_profs,omitzero"`
